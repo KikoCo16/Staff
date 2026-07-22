@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion Staff</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --accent: #38bdf8;
+            --bonus-color: #a855f7;
+            --border: #334155;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --success: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: system-ui, -apple-system, sans-serif;
+            padding: 12px;
+            line-height: 1.4;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 15px;
+            padding: 10px 0;
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        header p {
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+
+        .menu {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .menu-btn {
+            flex: 1;
+            min-width: 100px;
+            padding: 10px 5px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .menu-btn.active {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(56, 189, 248, 0.1);
+        }
+
+        .menu-btn.archive-toggle {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.3);
+            color: var(--success);
+        }
+
+        .section {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border);
+        }
+
+        .section h2 {
+            font-size: 1rem;
+            margin-bottom: 12px;
+            color: #fff;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 6px;
+        }
+
+        .group {
+            margin-bottom: 12px;
+        }
+
+        .group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #cbd5e1;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        input[type="text"], textarea, select {
+            width: 100%;
+            padding: 10px;
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: white;
+            font-size: 0.9rem;
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        textarea {
+            resize: none;
+            min-height: 65px;
+        }
+
+        .slider-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .slider-box input[type="range"] {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .slider-val {
+            font-weight: bold;
+            color: var(--accent);
+            min-width: 35px;
+            text-align: right;
+            font-size: 0.9rem;
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 14px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .btn-secondary {
+            background: #334155;
+            color: #f8fafc;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #0f172a;
+        }
+
+        .alert {
+            display: none;
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 6px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success);
+            color: #fff;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+
+        #archivePanel { display: none; }
+
+        .card {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .card h3 {
+            font-size: 0.95rem;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        .card-info {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-card-submit {
+            background: rgba(56, 189, 248, 0.2);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+
+        .btn-delete {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+            color: #ef4444;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            margin-left: auto;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Gestion Staff</h1>
+        <p>Outil simplifié de recrutement</p>
+    </header>
+
+    <div class="menu">
+        <button type="button" class="menu-btn active" onclick="changerMode('recrutement')">Recrutement</button>
+        <button type="button" class="menu-btn" onclick="changerMode('oral')">Examen Oral</button>
+        <button type="button" class="menu-btn" onclick="changerMode('perso')">Mode Perso</button>
+        <button type="button" class="menu-btn archive-toggle" onclick="toggleArchive()">📁 Liste (<span id="totalApps">0</span>)</button>
+    </div>
+
+    <div id="archivePanel" class="section">
+        <h2>Candidatures enregistrées</h2>
+        <div id="archiveList">
+            <p style="color: var(--text-dim); text-align: center; font-size: 0.85rem;">Aucun profil enregistré.</p>
+        </div>
+    </div>
+
+    <form id="mainForm">
+        <div class="section">
+            <h2>Identité</h2>
+            <div class="group">
+                <label>Pseudo du candidat :</label>
+                <input type="text" id="pseudoCandidat" placeholder="Ex: Pseudo_Joueur" required>
+            </div>
+        </div>
+
+        <div id="questionsContainer"></div>
+
+        <div class="section">
+            <h2>Évaluation du recruteur</h2>
+            <div class="group">
+                <label>Notes sur l'oral / l'entretien :</label>
+                <textarea id="notesOral" placeholder="Vos remarques sur sa prestation orale..."></textarea>
+            </div>
+            <div class="group">
+                <label>Notes générales (Comportement global, passé...) :</label>
+                <textarea id="notesGenerales" placeholder="Autres remarques sur le profil général..."></textarea>
+            </div>
+            <div class="group">
+                <label>Poids / Impact des notes générales (1 à 100) :</label>
+                <div class="slider-box">
+                    <input type="range" id="impactSlider" min="1" max="100" value="50" oninput="document.getElementById('impactVal').innerText = this.value">
+                    <span class="slider-val" id="impactVal">50</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button type="button" class="btn btn-secondary" onclick="sauvegarderProfil(true)">Sauvegarder</button>
+            <button type="submit" class="btn btn-primary">Soumettre & Copier</button>
+        </div>
+    </form>
+
+    <div id="alertBox" class="alert"></div>
+</div>
+
+<script>
+    const configurations = {
+        recrutement: {
+            titre: "Recrutement Nouveau Staff",
+            instruction: "Tu es un système de recrutement IA strict pour un serveur Minecraft. Analyse cette candidature avec discernement. Grade de départ : Guide (mute, kick). Sois indulgent sur le manque d'expérience technique, mais intransigeant sur l'éthique. L'âge minimum est de 13 ans. Si l'âge >= 13 ans, c'est parfait, ne mets aucun malus. Les questions Bonus (B1, B2, B3) ne pénalisent pas si vides, mais valorisent si bien répondues. Format de réponse court et scannable : VERDICT ([ACCEPTÉ] ou [REFUSÉ]), POINTS FORTS, POINTS FAIBLES, 1 QUESTION ENTRETIEN (piège pour l'oral), 1 QUESTION TROLL (absurde/drôle aléatoire sans rapport avec Minecraft), 1 QUESTION ULTRA COMPLIQUÉE (sans rapport avec Minecraft, 10 min de réflexion). Donne les réponses même approximatives à ces 3 questions.",
+            questions: [
+                { label: "Présente-toi brièvement (Pseudo, Âge, passions, style de jeu)", id: "q1" },
+                { label: "Pourquoi notre serveur et pas un autre ? (Motivations)", id: "q2" },
+                { label: "Cite 2 qualités et 1 défaut majeur impactant ton rôle", id: "q3" },
+                { label: "Disponibilités estimées par jour", id: "q4" },
+                { label: "Acceptes-tu de suivre scrupuleusement la hiérarchie en tant que Guide ?", id: "q5" },
+                { label: "Comment gères-tu la provocation répétée d'un joueur dans le chat ?", id: "q6" },
+                { label: "Vaut-il mieux privilégier la pédagogie ou la sanction immédiate ?", id: "q7" },
+                { label: "Ton meilleur ami triche (ex: X-Ray) sous tes yeux. Quelle est ton action exacte ?", id: "q8" },
+                { label: "Un groupe de joueurs spamme le chat à cause d'un lag majeur. Comment interviens-tu ?", id: "q9" },
+                { label: "Un joueur te menace de DDOS ou de mort suite à une sanction. Que fais-tu ?", id: "q10" },
+                { label: "Tu surprends un membre du staff abuser de ses permissions. Comment réagis-tu ?", id: "q11" },
+                { label: "Un joueur se plaint d'une trahison mais n'a aucune preuve. Ta réponse ?", id: "q12" },
+                { label: "B1 (BONUS). Comment différencies-tu un excellent joueur d'un tricheur discret (Kill-Aura/Scaffold) ?", id: "q13", bonus: true },
+                { label: "B2 (BONUS). Connais-tu la différence technique entre un Ban IP et un Ban Compte ?", id: "q14", bonus: true },
+                { label: "B3 (BONUS). Un joueur te propose de l'argent ou des faveurs pour être un-ban. Ta réaction ?", id: "q15", bonus: true }
+            ]
+        },
+        oral: {
+            titre: "Vérification des compétences (Oral)",
+            instruction: "Tu es un inspecteur de modération. Ce modérateur passe un examen technique de maintien des compétences. Analyse ses réponses. Évalue la justesse technique, la conformité des procédures et la gestion du stress. Format de retour court : VERDICT ([MAINTENU], [À SURVEILLER], [RÉTROGRADE]), BILAN TECHNIQUE, POINTS FAIBLES DÉTECTÉS, et 3 scénarios techniques avancés de rattrapage avec leurs réponses idéales.",
+            questions: [
+                { label: "Quelles vérifications obligatoires fais-tu avant de bannir définitivement ?", id: "o1" },
+                { label: "Comment repères-tu et prouves-tu une triche discrète (ex: Reach, autoclick intermittent) ?", id: "o2" },
+                { label: "Deux modérateurs se disputent devant les joueurs. Comment agis-tu ?", id: "o3" },
+                { label: "Comment gères-tu un joueur qui revient avec un double compte après un bannissement ?", id: "o4" },
+                { label: "Le serveur subit une faille et un joueur s'est build des items de commandes op dérobés. Action immédiate étape par étape ?", id: "o5" },
+                { label: "B1 (BONUS). Scénario d'ingénierie sociale : Un joueur se fait passer pour un tech de l'hébergeur. Protocole ?", id: "o6", bonus: true }
+            ]
+        },
+        perso: {
+        titre: "Mode Personnalisé",
+        instruction: "Analyse les réponses de l'utilisateur en suivant strictement les instructions spécifiques rédigées ci-dessous par l'administrateur.",
+        questions: [] // On laisse vide ici, géré dynamiquement par l'utilisateur
+    }
+};
+
+// Nouvelle variable globale à ajouter juste en dessous :
+    let questionsPersoEditeur = []; // Stocke temporairement les questions créées en mode perso
+    let modePersoValide = false; 
+
+    let modeActuel = 'recrutement';
+    let listeProfils = JSON.parse(localStorage.getItem('staff_profils')) || [];
+
+    function lancer() {
+        afficherQuestions();
+        actualiserArchive();
+    }
+
+    function changerMode(mode) {
+        modeActuel = mode;
+        document.querySelectorAll('.menu-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        afficherQuestions();
+    }
+
+    function afficherQuestions() {
+    const container = document.getElementById('questionsContainer');
+    let config = configurations[modeActuel];
+    
+    let html = `<div class="section"><h2>${config.titre}</h2>`;
+
+    if (modeActuel === 'perso') {
+        if (!modePersoValide) {
+            // --- MODE ÉDITION DES QUESTIONS ---
+            html += `<div class="group">
+                <label>Consignes de l'analyse (Ce que l'IA doit chercher/faire)</label>
+                <textarea id="p_consigne" placeholder="Ex: Note l'originalité des réponses sur 20..."></textarea>
+            </div>`;
+            
+            html += `<div id="listeQuestionsPerso">`;
+            questionsPersoEditeur.forEach((q, index) => {
+                html += `<div class="group" style="display:flex; gap:5px; margin-bottom:8px;">
+                    <input type="text" class="input-q-perso" value="${q}" placeholder="Question ${index + 1}" style="flex:1;">
+                    <button type="button" onclick="supprimerQuestionPerso(${index})" style="background:#ef4444; color:#fff; border:none; padding:0 10px; border-radius:6px; cursor:pointer;">X</button>
+                </div>`;
+            });
+            html += `</div>`;
+            
+            html += `<button type="button" class="btn btn-secondary" onclick="ajouterQuestionPerso()" style="padding:8px; font-size:0.8rem; margin-bottom:15px; width:100%;">+ Ajouter une question</button>`;
+            html += `<button type="button" class="btn btn-primary" onclick="validerFormulairePerso()" style="width:100%;">Valider le formulaire</button>`;
+        } else {
+            // --- MODE RÉPONSE (Une fois validé) ---
+            const consigneVal = document.getElementById('p_consigne') ? document.getElementById('p_consigne').value : "";
+            
+            html += `<div class="group">
+                <label>Consignes de l'analyse :</label>
+                <input type="text" data-label="Consignes de l'analyse" class="champ-question" value="${consigneVal}" readonly style="background:rgba(255,255,255,0.05); color:var(--text-dim);">
+            </div>`;
+            
+            questionsPersoEditeur.forEach(q => {
+                html += `<div class="group">
+                    <label>${q}</label>
+                    <textarea data-label="${q}" class="champ-question" required></textarea>
+                </div>`;
+            });
+            
+            html += `<button type="button" class="btn btn-secondary" onclick="modifierFormulairePerso()" style="width:100%; margin-top:10px;">Modifier les questions</button>`;
+        }
+    } else {
+        // --- AUTRES MODES (Recrutement / Oral - Inchangé) ---
+        config.questions.forEach(q => {
+            let labelStyle = q.bonus ? `style="color: var(--bonus-color); font-weight: bold;"` : "";
+            html += `<div class="group">
+                <label ${labelStyle}>${q.label}</label>
+                <textarea data-label="${q.label}" class="champ-question" ${q.bonus ? '' : 'required'} placeholder="${q.placeholder || ''}"></textarea>
+            </div>`;
+        });
+    }
+    
+    html += `</div>`;
+    container.innerHTML = html;
+}
+
+
+    function toggleArchive() {
+        const panel = document.getElementById('archivePanel');
+        panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function sauvegarderProfil(declencheParUtilisateur = false) {
+        const pseudo = document.getElementById('pseudoCandidat').value.trim();
+        if(!pseudo) {
+            if (declencheParUtilisateur) notifier("❌ Indiquez le pseudo du candidat.", "rgba(239, 68, 68, 0.1)", "#ef4444");
+            return false;
+        }
+
+        const profil = {
+            id: Date.now(),
+            pseudo: pseudo,
+            mode: configurations[modeActuel].titre,
+            modeKey: modeActuel,
+            verdict: "En attente",
+            reponses: []
+        };
+
+        document.querySelectorAll('.champ-question').forEach(tx => {
+            profil.reponses.push({ q: tx.dataset.label, r: tx.value });
+        });
+
+        profil.notesOral = document.getElementById('notesOral').value;
+        profil.notesGenerales = document.getElementById('notesGenerales').value;
+        profil.impactGenerales = document.getElementById('impactSlider').value;
+
+        listeProfils.push(profil);
+        localStorage.setItem('staff_profils', JSON.stringify(listeProfils));
+        actualiserArchive();
+        if (declencheParUtilisateur) notifier(`💾 Profil de ${pseudo} sauvegardé !`);
+        return true;
+    }
+
+    function actualiserArchive() {
+        const cont = document.getElementById('archiveList');
+        document.getElementById('totalApps').innerText = listeProfils.length;
+
+        if(listeProfils.length === 0) {
+            cont.innerHTML = '<p style="color: var(--text-dim); text-align: center; font-size: 0.85rem;">Aucun profil enregistré.</p>';
+            return;
+        }
+
+        let html = '';
+        listeProfils.forEach(p => {
+            html += `
+            <div class="card">
+                <h3>${p.pseudo}</h3>
+                <div class="card-info">Mode: ${p.mode}</div>
+                <select onchange="changerVerdict(${p.id}, this.value)" style="padding:4px; font-size:0.8rem; width:auto; display:inline-block;">
+                    <option value="En attente" ${p.verdict === 'En attente' ? 'selected' : ''}>En attente</option>
+                    <option value="Accepté ✅" ${p.verdict === 'Accepté ✅' ? 'selected' : ''}>Accepté ✅</option>
+                    <option value="Refusé ❌" ${p.verdict === 'Refusé ❌' ? 'selected' : ''}>Refusé ❌</option>
+                </select>
+                <div class="card-actions">
+                    <button class="btn-card-submit" onclick="soumettreDepuisArchive(${p.id})">Soumettre & Copier</button>
+                    <button class="btn-delete" onclick="supprimerProfil(${p.id})">Supprimer</button>
+                </div>
+            </div>`;
+        });
+        cont.innerHTML = html;
+    }
+
+    function changerVerdict(id, v) {
+        listeProfils = listeProfils.map(p => p.id === id ? {...p, verdict: v} : p);
+        localStorage.setItem('staff_profils', JSON.stringify(listeProfils));
+    }
+
+    function supprimerProfil(id) {
+        listeProfils = listeProfils.filter(p => p.id !== id);
+        localStorage.setItem('staff_profils', JSON.stringify(listeProfils));
+        actualiserArchive();
+    }
+
+    // Traite et exporte les données (générique pour le formulaire direct ou l'archive)
+    function executerSoumission(pseudo, modeKey, reponses, nOral, nGen, impact) {
+        let config = configurations[modeKey];
+        let txt = `==================================================\nCANDIDATURE DE : ${pseudo}\nMODE : ${config.titre}\n==================================================\n\n`;
+        let donneesIA = "";
+        let consignePerso = "";
+
+        reponses.forEach(item => {
+            txt += `❓ ${item.q}\n👉 ${item.r || '(Non répondu)'}\n\n`;
+            
+            if(modeKey === 'perso' && item.q.includes("Consignes de l'analyse")) {
+                consignePerso = item.r;
+            } else {
+                donneesIA += `Question : ${item.q}\nRéponse : ${item.r || '(Vide)'}\n\n`;
+            }
+        });
+
+        if(nOral) txt += `📝 NOTES ORAL :\n${nOral}\n\n`;
+        if(nGen) txt += `📝 NOTES GÉNÉRALES :\n${nGen}\n(Impact souhaité : ${impact}/100)\n`;
+
+        let promptSysteme = config.instruction;
+        if(modeKey === 'perso' && consignePerso) {
+            promptSysteme += `\nInstructions spécifiques de l'admin : ${consignePerso}`;
+        }
+
+        let promptGlobal = `${promptSysteme}\n\nDonnées à traiter :\nPseudo du candidat : ${pseudo}\n\n${donneesIA}`;
+        if(nOral) promptGlobal += `Notes d'entretien oral : ${nOral}\n`;
+        if(nGen) promptGlobal += `Notes de profil général : ${nGen}\nFacteur d'importance de ces notes générales : ${impact}/100. Accorde une attention proportionnelle à ce score d'impact pour ajuster ton jugement final.`;
+
+        // Copie du prompt
+        navigator.clipboard.writeText(promptGlobal).then(() => {
+            notifier(`🚀 Données sauvegardées & Prompt copié ! Téléchargement du fichier...`);
+        }).catch(() => {
+            notifier(`💾 Sauvegardé & Fichier prêt (Erreur copie automatique).`, "rgba(239, 68, 68, 0.1)", "#ef4444");
+        });
+
+        // Téléchargement du fichier
+        const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+        const lien = document.createElement("a");
+        lien.href = URL.createObjectURL(blob);
+        lien.download = `candidature-${pseudo}.txt`;
+        lien.click();
+        URL.revokeObjectURL(lien.href);
+    }
+
+    // Déclenché par le bouton Soumettre du formulaire principal
+    document.getElementById('mainForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const pseudo = document.getElementById('pseudoCandidat').value.trim();
+        const nOral = document.getElementById('notesOral').value.trim();
+        const nGen = document.getElementById('notesGenerales').value.trim();
+        const impact = document.getElementById('impactSlider').value;
+
+        // Récupération des réponses du formulaire direct
+        let reponses = [];
+        document.querySelectorAll('.champ-question').forEach(tx => {
+            reponses.push({ q: tx.dataset.label, r: tx.value });
+        });
+
+        // Sauvegarde automatique forcée
+        sauvegarderProfil(false);
+
+        // Exécution de l'export
+        executerSoumission(pseudo, modeActuel, reponses, nOral, nGen, impact);
+    });
+
+    // Déclenché par le bouton Soumettre d'une carte dans la liste sauvegardée
+    function soumettreDepuisArchive(id) {
+        const p = listeProfils.find(item => item.id === id);
+        if(!p) return;
+        executerSoumission(p.pseudo, p.modeKey, p.reponses, p.notesOral, p.notesGenerales, p.impactGenerales);
+    }
+
+    function notifier(msg, bg = "rgba(16, 185, 129, 0.1)", border = "var(--success)") {
+        const box = document.getElementById('alertBox');
+        box.innerText = msg;
+        box.style.background = bg;
+        box.style.borderColor = border;
+        box.style.display = "block";
+        setTimeout(() => { box.style.display = "none"; }, 4000);
+    }
+    
+    function ajouterQuestionPerso() {
+    // Sauvegarder d'abord ce qui est déjà écrit dans les inputs existants
+    const inputs = document.querySelectorAll('.input-q-perso');
+    questionsPersoEditeur = Array.from(inputs).map(input => input.value);
+    
+    // Ajouter une nouvelle ligne vide
+    questionsPersoEditeur.push("");
+    afficherQuestions();
+}
+
+function supprimerQuestionPerso(index) {
+    const inputs = document.querySelectorAll('.input-q-perso');
+    questionsPersoEditeur = Array.from(inputs).map(input => input.value);
+    
+    questionsPersoEditeur.splice(index, 1);
+    afficherQuestions();
+}
+
+function validerFormulairePerso() {
+    const inputs = document.querySelectorAll('.input-q-perso');
+    // On ne garde que les questions qui ne sont pas vides
+    questionsPersoEditeur = Array.from(inputs).map(input => input.value.trim()).filter(val => val !== "");
+    
+    if(questionsPersoEditeur.length === 0) {
+        notifier("❌ Veuillez ajouter au moins une question valide.", "rgba(239, 68, 68, 0.1)", "#ef4444");
+        return;
+    }
+    
+    modePersoValide = true;
+    afficherQuestions();
+    notifier("✅ Formulaire personnalisé prêt ! Vous pouvez remplir les réponses.");
+}
+
+function modifierFormulairePerso() {
+    modePersoValide = false;
+    afficherQuestions();
+}
+
+
+    window.onload = lancer;
+</script>
+
+</body>
+</html>
